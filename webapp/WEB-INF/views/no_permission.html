@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>无权限 - 校园数字资源管理系统</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            text-align: center;
+            background: white;
+            padding: 60px;
+            border-radius: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .container h1 {
+            font-size: 72px;
+            color: #dc3545;
+            margin: 0;
+        }
+        .container h2 {
+            color: #333;
+            margin: 20px 0;
+        }
+        .container p {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #5568d3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>403</h1>
+        <h2>无权限访问</h2>
+        <p>抱歉，您没有权限访问该页面或执行该操作。</p>
+        <p>该功能仅限管理员使用。</p>
+        <a th:href="@{/resource/list}" class="btn">返回首页</a>
+    </div>
+</body>
+</html>

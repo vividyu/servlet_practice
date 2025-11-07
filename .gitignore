@@ -1,0 +1,50 @@
+# Maven
+target/
+*.war
+*.jar
+
+# Eclipse
+.classpath
+.project
+.settings/
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+*~
+
+# Uploads directory (keep structure, ignore content)
+uploads/*
+!uploads/.gitkeep
+
+# Database config (should be configured locally)
+# src/db.properties
+
+# Compiled class files
+*.class
+
+# Package Files
+*.ear

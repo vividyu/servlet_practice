@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>资源列表 - 校园数字资源管理系统</title>
+    <link rel="stylesheet" th:href="@{/static/css/style.css}">
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f5f5f5;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header .user-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .header a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border: 1px solid white;
+            border-radius: 5px;
+        }
+        .header a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .search-bar {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .search-bar form {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+        .search-bar .form-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        .search-bar label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-size: 14px;
+        }
+        .search-bar input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .toolbar .left, .toolbar .right {
+            display: flex;
+            gap: 10px;
+        }
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn-success:hover {
+            background: #218838;
+        }
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+        .btn-danger:hover {
+            background: #c82333;
+        }
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        .btn-info:hover {
+            background: #138496;
+        }
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th, table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        table th {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+        table tr:hover {
+            background: #f9f9f9;
+        }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .pagination a {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #667eea;
+        }
+        .pagination a:hover {
+            background: #667eea;
+            color: white;
+        }
+        .pagination .active {
+            background: #667eea;
+            color: white;
+        }
+        .message {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .import-form {
+            display: inline-block;
+        }
+    </style>
+    <script>
+        function confirmDelete(id, name) {
+            if (confirm('确定要删除资源"' + name + '"吗？')) {
+                window.location.href = '/servlet_practice/resource/edit?action=delete&id=' + id;
+            }
+        }
+    </script>
+</head>
+<body>
+    <div class="header">
+        <h1>校园数字资源管理系统</h1>
+        <div class="user-info">
+            <span th:text="'欢迎，' + ${currentUser.name}">欢迎，用户</span>
+            <a th:href="@{/profile}">个人信息</a>
+            <a th:href="@{/logout}">退出登录</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>资源目录管理</h2>
+        
+        <!-- 成功消息 -->
+        <div class="message success" th:if="${param.success}" th:text="${param.success[0]}"></div>
+        
+        <!-- 错误消息 -->
+        <div class="message error" th:if="${param.error}" th:text="${param.error[0]}"></div>
+        
+        <!-- 导入消息 -->
+        <div class="message info" th:if="${session.importMessage}">
+            <span th:text="${session.importMessage}"></span>
+            <th:block th:with="dummy=${session.removeAttribute('importMessage')}"></th:block>
+        </div>
+        
+        <!-- 搜索栏 -->
+        <div class="search-bar">
+            <form th:action="@{/resource/list}" method="get">
+                <div class="form-group">
+                    <label>资源名称：</label>
+                    <input type="text" name="resourceName" th:value="${resourceName}" placeholder="输入资源名称">
+                </div>
+                <div class="form-group">
+                    <label>类别：</label>
+                    <input type="text" name="category" th:value="${category}" placeholder="输入类别">
+                </div>
+                <div class="form-group">
+                    <label>开始时间：</label>
+                    <input type="date" name="startTime" th:value="${startTime}">
+                </div>
+                <div class="form-group">
+                    <label>结束时间：</label>
+                    <input type="date" name="endTime" th:value="${endTime}">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="submit" class="btn btn-primary">查询</button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- 工具栏 -->
+        <div class="toolbar">
+            <div class="left">
+                <!-- 管理员才能看到新增和导入按钮 -->
+                <a th:if="${isAdmin}" th:href="@{/resource/edit?action=add}" class="btn btn-success">新增资源</a>
+                
+                <form th:if="${isAdmin}" th:action="@{/resource/import}" method="post" enctype="multipart/form-data" class="import-form" style="display:inline;">
+                    <input type="file" name="excelFile" accept=".xlsx,.xls" id="excelFile" style="display:none;" onchange="this.form.submit()">
+                    <button type="button" class="btn btn-info" onclick="document.getElementById('excelFile').click()">导入Excel</button>
+                </form>
+            </div>
+            <div class="right">
+                <a th:href="@{/resource/list(export='excel',resourceName=${resourceName},category=${category},startTime=${startTime},endTime=${endTime})}" class="btn btn-success">导出Excel</a>
+            </div>
+        </div>
+        
+        <!-- 资源列表 -->
+        <table th:if="${resources != null && !resources.isEmpty()}">
+            <thead>
+                <tr>
+                    <th>资源编号</th>
+                    <th>资源名称</th>
+                    <th>类别</th>
+                    <th>上传时间</th>
+                    <th>状态</th>
+                    <th>创建人</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="resource : ${resources}">
+                    <td th:text="${resource.resourceCode}">RES001</td>
+                    <td th:text="${resource.resourceName}">资源名称</td>
+                    <td th:text="${resource.category}">类别</td>
+                    <td th:text="${#dates.format(resource.uploadTime, 'yyyy-MM-dd HH:mm')}">2024-01-01</td>
+                    <td th:text="${resource.status}">正常</td>
+                    <td th:text="${resource.createdByName}">创建人</td>
+                    <td>
+                        <!-- 下载按钮（所有用户都可见） -->
+                        <a th:if="${resource.attachmentPath != null}" th:href="@{/resource/download(id=${resource.id})}" class="btn btn-info btn-sm">下载</a>
+                        
+                        <!-- 修改和删除按钮（仅管理员可见） -->
+                        <a th:if="${isAdmin}" th:href="@{/resource/edit(action='edit',id=${resource.id})}" class="btn btn-primary btn-sm">修改</a>
+                        <button th:if="${isAdmin}" th:onclick="'confirmDelete(' + ${resource.id} + ', \'' + ${resource.resourceName} + '\')'" class="btn btn-danger btn-sm">删除</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        
+        <!-- 无数据提示 -->
+        <div class="no-data" th:if="${resources == null || resources.isEmpty()}">
+            暂无资源数据
+        </div>
+        
+        <!-- 分页 -->
+        <div class="pagination" th:if="${totalPages > 1}">
+            <a th:if="${currentPage > 1}" th:href="@{/resource/list(page=${currentPage - 1},resourceName=${resourceName},category=${category},startTime=${startTime},endTime=${endTime})}">上一页</a>
+            
+            <span th:text="'第 ' + ${currentPage} + ' / ' + ${totalPages} + ' 页'">第 1 / 10 页</span>
+            
+            <a th:if="${currentPage < totalPages}" th:href="@{/resource/list(page=${currentPage + 1},resourceName=${resourceName},category=${category},startTime=${startTime},endTime=${endTime})}">下一页</a>
+        </div>
+        
+        <div style="text-align:center; margin-top:10px; color:#666;">
+            <span th:text="'共 ' + ${totalCount} + ' 条记录'">共 0 条记录</span>
+        </div>
+    </div>
+</body>
+</html>
